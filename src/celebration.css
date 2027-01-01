@@ -1,0 +1,209 @@
+/* Interactive Animated Celebration Modal (Confetti Burst + Ripple Rings + Drawn Checkmark) */
+.cel-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:90;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  background:rgba(15,23,42,.38);
+  backdrop-filter:blur(10px) saturate(140%);
+  -webkit-backdrop-filter:blur(10px) saturate(140%);
+  animation:cel-fade .22s ease-out;
+}
+.cel-card{
+  position:relative;
+  width:min(440px,100%);
+  border-radius:26px;
+  background:rgba(255,255,255,.97);
+  border:1px solid rgba(255,255,255,.75);
+  box-shadow:0 34px 90px rgba(15,23,42,.26),0 8px 26px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,.9);
+  padding:34px 28px 24px;
+  text-align:center;
+  overflow:hidden;
+  animation:cel-pop .44s cubic-bezier(.16,1,.3,1);
+}
+.cel-card[data-tone=grand]{
+  background:radial-gradient(circle at 50% 0%,rgba(250,204,21,.16),transparent 58%),radial-gradient(circle at 50% 100%,rgba(16,185,129,.1),transparent 55%),#ffffff;
+}
+.cel-card[data-tone=warn]{
+  background:radial-gradient(circle at 50% 0%,rgba(37,99,235,.12),transparent 58%),#ffffff;
+}
+
+/* Close X */
+.cel-close{
+  position:absolute;
+  top:14px;right:14px;
+  z-index:4;
+  width:30px;height:30px;
+  border-radius:999px;
+  border:0;
+  background:rgba(15,23,42,.05);
+  color:#475569;
+  display:grid;place-items:center;
+  cursor:pointer;
+  transition:background .16s ease,color .16s ease,transform .22s cubic-bezier(.16,1,.3,1);
+}
+.cel-close:hover{background:rgba(15,23,42,.1);color:#0f172a;transform:rotate(90deg) scale(1.06)}
+
+/* Confetti Layer */
+.cel-confetti{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:1;
+}
+.cel-piece{
+  position:absolute;
+  top:34%;
+  left:50%;
+  border-radius:3px;
+  opacity:0;
+  animation:cel-burst 1.55s cubic-bezier(.16,.84,.3,1) forwards;
+}
+
+/* Badge + Concentric Ripple Rings + Animated Drawn SVG Check */
+.cel-stage{
+  position:relative;
+  z-index:2;
+  width:96px;height:96px;
+  margin:0 auto 18px;
+  display:grid;place-items:center;
+}
+.cel-ring{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  border:2px solid rgba(16,185,129,.42);
+  opacity:0;
+  animation:cel-ripple 1.8s cubic-bezier(.16,1,.3,1) infinite;
+}
+.cel-ring-2{animation-delay:.6s}
+.cel-card[data-tone=grand] .cel-ring{border-color:rgba(245,158,11,.5)}
+.cel-card[data-tone=warn] .cel-ring{border-color:rgba(37,99,235,.42)}
+
+.cel-badge{
+  position:relative;
+  width:72px;height:72px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#10b981,#047857);
+  color:#fff;
+  box-shadow:0 16px 34px rgba(16,185,129,.38),inset 0 2px 0 rgba(255,255,255,.35);
+  animation:cel-badge-bounce .58s cubic-bezier(.22,1.35,.36,1) backwards;
+}
+.cel-card[data-tone=grand] .cel-badge{
+  background:linear-gradient(145deg,#f59e0b 0%,#10b981 100%);
+  box-shadow:0 16px 36px rgba(245,158,11,.36),inset 0 2px 0 rgba(255,255,255,.4);
+}
+.cel-card[data-tone=warn] .cel-badge{
+  background:linear-gradient(145deg,#3b82f6,#1d4ed8);
+  box-shadow:0 16px 34px rgba(37,99,235,.34),inset 0 2px 0 rgba(255,255,255,.35);
+}
+
+.cel-check-path{
+  stroke-dasharray:40;
+  stroke-dashoffset:40;
+  animation:cel-draw .55s cubic-bezier(.22,1,.36,1) .2s forwards;
+}
+
+/* Text Content */
+.cel-content{position:relative;z-index:2;display:grid;gap:8px}
+.cel-kicker{
+  font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:#059669;
+  animation:cel-up .4s cubic-bezier(.16,1,.3,1) .14s backwards;
+}
+.cel-card[data-tone=grand] .cel-kicker{color:#b45309}
+.cel-card[data-tone=warn] .cel-kicker{color:#1d4ed8}
+.cel-title{
+  font-size:1.5rem;font-weight:800;letter-spacing:-.035em;line-height:1.15;
+  color:#0f172a;margin:0;
+  animation:cel-up .42s cubic-bezier(.16,1,.3,1) .2s backwards;
+}
+.cel-msg{
+  font-size:13.8px;color:#475569;line-height:1.5;margin:0 auto;max-width:340px;
+  animation:cel-up .44s cubic-bezier(.16,1,.3,1) .25s backwards;
+}
+
+/* Crisp Stats Strip */
+.cel-stats{
+  position:relative;z-index:2;
+  display:flex;justify-content:center;gap:0;
+  margin:18px 0 20px;
+  padding:12px 0;
+  border-block:1px solid #eceae6;
+  animation:cel-up .46s cubic-bezier(.16,1,.3,1) .3s backwards;
+}
+.cel-stat{flex:1;display:grid;gap:2px;padding:0 10px;border-right:1px solid #eceae6}
+.cel-stat:last-child{border-right:0}
+.cel-stat b{font-size:1.18rem;font-weight:780;color:#0f172a;font-variant-numeric:tabular-nums;line-height:1.1}
+.cel-stat span{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#64748b}
+
+/* Shimmer CTA */
+.cel-actions{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;animation:cel-up .48s cubic-bezier(.16,1,.3,1) .34s backwards}
+.cel-cta{
+  position:relative;overflow:hidden;
+  padding:11px 24px;border-radius:12px;border:0;
+  background:#0f172a;color:#fff;
+  font-size:13.8px;font-weight:680;cursor:pointer;
+  box-shadow:0 10px 24px rgba(15,23,42,.22);
+  transition:transform .18s cubic-bezier(.16,1,.3,1),box-shadow .2s ease;
+}
+.cel-cta::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.26) 50%,transparent 75%);
+  transform:translateX(-120%);
+  animation:cel-sheen 2.4s ease-in-out .6s infinite;
+}
+.cel-cta:hover{transform:translateY(-1.5px) scale(1.02);box-shadow:0 14px 30px rgba(15,23,42,.3)}
+.cel-cta:active{transform:scale(.97)}
+
+.cel-secondary{
+  padding:11px 16px;border-radius:12px;
+  border:1px solid #d6d3d1;background:#fff;color:#0f172a;
+  font-size:13px;font-weight:640;cursor:pointer;
+  transition:border-color .16s ease,background .16s ease;
+}
+.cel-secondary:hover{border-color:#0f172a;background:#f8fafc}
+
+/* Inline Celebration Complete Banner inside OWASP / OSV */
+.cel-inline-banner{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;
+  padding:12px 16px;border-radius:14px;
+  background:linear-gradient(90deg,#ecfdf5 0%,#f0fdf4 60%,#ffffff 100%);
+  border:1px solid #a7f3d0;
+  color:#065f46;
+  animation:cel-up .34s cubic-bezier(.16,1,.3,1);
+}
+.cel-inline-left{display:flex;align-items:center;gap:10px;min-width:0}
+.cel-inline-left b{display:block;font-size:13.5px;font-weight:740;color:#064e3b}
+.cel-inline-left small{display:block;font-size:12px;color:#047857}
+.cel-replay{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 12px;border-radius:9px;
+  border:1px solid #6ee7b7;background:#fff;color:#047857;
+  font-size:12px;font-weight:700;cursor:pointer;
+  transition:background .16s ease,transform .16s ease;
+}
+.cel-replay:hover{background:#d1fae5;transform:translateY(-1px)}
+
+@keyframes cel-fade{from{opacity:0}to{opacity:1}}
+@keyframes cel-pop{from{opacity:0;transform:scale(.82) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes cel-badge-bounce{0%{transform:scale(.2) rotate(-18deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes cel-draw{to{stroke-dashoffset:0}}
+@keyframes cel-ripple{0%{transform:scale(.76);opacity:.85}100%{transform:scale(1.62);opacity:0}}
+@keyframes cel-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cel-sheen{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+@keyframes cel-burst{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(.5) rotate(0deg)}
+  65%{opacity:1}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--rot))}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .cel-backdrop,.cel-card,.cel-piece,.cel-ring,.cel-badge,.cel-check-path,.cel-kicker,.cel-title,.cel-msg,.cel-stats,.cel-actions,.cel-cta::after{animation:none!important}
+  .cel-check-path{stroke-dashoffset:0}
+  .cel-piece{display:none}
+}

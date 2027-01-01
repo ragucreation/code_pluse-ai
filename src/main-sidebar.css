@@ -1,0 +1,270 @@
+/* Clean Normal-Background Main Sidebar (High Visibility · Zero White Boxes · Tight Gaps · Motion) */
+aside.cp-side{
+  position:relative;
+  padding:14px 10px 10px;
+  background:#f2f0ed;
+  border-right:1px solid var(--line);
+  color:#111827;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(15,23,42,.16) transparent;
+}
+aside.cp-side::-webkit-scrollbar{width:4px}
+aside.cp-side::-webkit-scrollbar-thumb{background:transparent;border-radius:99px}
+aside.cp-side:hover::-webkit-scrollbar-thumb{background:rgba(15,23,42,.18)}
+
+/* Crisp Brand Header */
+aside.cp-side .cp-brand{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:20px;
+  letter-spacing:-.035em;
+  line-height:1;
+  padding:2px 4px 10px;
+  margin:0 0 8px;
+  border-bottom:1px solid rgba(15,23,42,.08);
+  animation:cp-in .28s cubic-bezier(.16,1,.3,1) backwards;
+}
+aside.cp-side .cp-brand img{transition:transform .28s cubic-bezier(.22,1,.36,1)}
+aside.cp-side .cp-brand:hover img{transform:scale(1.06) rotate(-2deg)}
+aside.cp-side .cp-brand strong{font-weight:800;color:#0f172a}
+aside.cp-side .cp-brand span{color:#334155}
+aside.cp-side .cp-brand .sidebar-toggle{
+  margin-left:auto;
+  padding:5px;
+  border-radius:8px;
+  color:#475569;
+  background:transparent;
+  transition:background .16s ease,color .16s ease,transform .2s cubic-bezier(.16,1,.3,1);
+}
+aside.cp-side .cp-brand .sidebar-toggle:hover{background:rgba(15,23,42,.07);color:#0f172a;transform:scale(1.06)}
+
+/* Obsidian Shimmer Primary CTA ("New chat") */
+aside.cp-side>button.cp-cta{
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  padding:9.5px 12px;
+  margin:0 0 10px;
+  border:0;
+  border-radius:11px;
+  background:#0f172a;
+  color:#ffffff;
+  font-size:13.5px;
+  font-weight:660;
+  letter-spacing:-.01em;
+  box-shadow:0 6px 16px rgba(15,23,42,.2),inset 0 1px 0 rgba(255,255,255,.12);
+  transition:transform .18s cubic-bezier(.16,1,.3,1),box-shadow .22s ease,background .18s ease;
+  animation:cp-in .32s cubic-bezier(.16,1,.3,1) backwards;
+}
+aside.cp-side>button.cp-cta::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.22) 50%,transparent 75%);
+  transform:translateX(-125%);
+  transition:transform .65s cubic-bezier(.16,1,.3,1);
+  pointer-events:none;
+}
+aside.cp-side>button.cp-cta:hover:not(:disabled){
+  background:#020617;
+  color:#ffffff;
+  transform:translateY(-1.5px);
+  box-shadow:0 10px 24px rgba(15,23,42,.28),inset 0 1px 0 rgba(255,255,255,.16);
+}
+aside.cp-side>button.cp-cta:hover:not(:disabled)::after{transform:translateX(125%)}
+aside.cp-side>button.cp-cta:active:not(:disabled){transform:scale(.975)}
+aside.cp-side>button.cp-cta svg{transition:transform .28s cubic-bezier(.22,1,.36,1)}
+aside.cp-side>button.cp-cta:hover:not(:disabled) svg{transform:rotate(90deg) scale(1.08)}
+
+/* Hairline Section Labels */
+.cp-sec-label{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 8px 3px;
+  margin:0;
+  font-size:10px;
+  font-weight:750;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#64748b;
+  user-select:none;
+}
+.cp-sec-label::after{content:"";flex:1;height:1px;background:rgba(15,23,42,.1)}
+
+/* Flat High-Visibility Nav Links (NO white boxes!) */
+aside.cp-side button.cp-nav{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  width:100%;
+  padding:7.5px 10px;
+  margin:1px 0;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:#334155;
+  font-size:13.5px;
+  font-weight:560;
+  letter-spacing:-.01em;
+  transition:background .16s ease,color .16s ease,transform .16s cubic-bezier(.16,1,.3,1);
+  animation:cp-row .32s cubic-bezier(.16,1,.3,1) backwards;
+}
+aside.cp-side button.cp-nav::before{
+  content:"";
+  position:absolute;
+  left:0;top:6px;bottom:6px;width:2.5px;
+  border-radius:99px;
+  background:#0f172a;
+  transform:scaleY(0);
+  transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .18s ease;
+}
+aside.cp-side button.cp-nav::after{
+  content:"";
+  margin-left:auto;
+  width:5px;height:5px;
+  border-radius:50%;
+  background:#0f172a;
+  opacity:0;
+  transform:scale(0);
+  transition:opacity .2s ease,transform .24s cubic-bezier(.22,1,.36,1);
+}
+aside.cp-side button.cp-nav:hover{
+  background:rgba(15,23,42,.055);
+  color:#0f172a;
+  transform:translateX(2px);
+}
+aside.cp-side button.cp-nav:hover::before{transform:scaleY(.52);opacity:.45}
+aside.cp-side button.cp-nav:active{transform:scale(.98)}
+
+aside.cp-side button.cp-nav svg{
+  color:#475569;
+  transition:transform .24s cubic-bezier(.22,1,.36,1),color .18s ease,stroke-width .18s ease;
+}
+aside.cp-side button.cp-nav:hover svg{color:#0f172a;transform:scale(1.12) translateY(-1px)}
+aside.cp-side button.cp-nav .cp-gear{transition:transform .42s cubic-bezier(.22,1,.36,1),color .18s ease}
+aside.cp-side button.cp-nav:hover .cp-gear{transform:rotate(90deg) scale(1.08)}
+
+/* Active Nav State (High Contrast Obsidian Indicator + Subtle Tint, Zero White Box!) */
+aside.cp-side button.cp-nav:is([aria-pressed=true],[aria-current=page]){
+  background:rgba(15,23,42,.085);
+  color:#0f172a;
+  font-weight:700;
+}
+aside.cp-side button.cp-nav:is([aria-pressed=true],[aria-current=page])::before{transform:scaleY(1);opacity:1}
+aside.cp-side button.cp-nav:is([aria-pressed=true],[aria-current=page])::after{opacity:1;transform:scale(1);animation:cp-dot-pulse 2.4s ease-out infinite}
+aside.cp-side button.cp-nav:is([aria-pressed=true],[aria-current=page]) svg{color:#0f172a;stroke-width:2.35}
+
+/* Flat Graphy Chat List (ZERO Icons beside chats, ZERO White Boxes!) */
+aside.cp-side .cp-chats{
+  display:grid;
+  gap:1px;
+  align-content:start;
+  overflow-y:auto;
+  min-height:0;
+  padding-top:2px;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(15,23,42,.15) transparent;
+}
+aside.cp-side .cp-chat-row{
+  position:relative;
+  display:flex;
+  align-items:center;
+  border-radius:8px;
+  transition:background .16s ease;
+  animation:cp-row .3s cubic-bezier(.16,1,.3,1) backwards;
+}
+aside.cp-side .cp-chat-row::before{
+  content:"";
+  position:absolute;
+  left:0;top:6px;bottom:6px;width:2.5px;
+  border-radius:99px;
+  background:#0f172a;
+  transform:scaleY(0);
+  transition:transform .22s cubic-bezier(.22,1,.36,1);
+}
+aside.cp-side .cp-chat-row:hover{background:rgba(15,23,42,.05)}
+aside.cp-side .cp-chat-row[data-active=true]{background:rgba(15,23,42,.08)}
+aside.cp-side .cp-chat-row[data-active=true]::before{transform:scaleY(1)}
+
+aside.cp-side .cp-chat-btn{
+  flex:1;
+  min-width:0;
+  padding:6.5px 8px 6.5px 10px;
+  border:0;
+  background:transparent;
+  font-size:13px;
+  font-weight:500;
+  color:#334155;
+  text-align:left;
+  transition:color .16s ease,transform .18s cubic-bezier(.16,1,.3,1);
+}
+aside.cp-side .cp-chat-row:hover .cp-chat-btn{color:#0f172a;transform:translateX(2.5px)}
+aside.cp-side .cp-chat-row[data-active=true] .cp-chat-btn{color:#0f172a;font-weight:700}
+
+aside.cp-side .cp-pin{
+  flex-shrink:0;
+  padding:5px 7px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:#64748b;
+  opacity:0;
+  transition:opacity .16s ease,color .16s ease,transform .2s cubic-bezier(.22,1,.36,1);
+}
+aside.cp-side .cp-chat-row:hover .cp-pin,
+aside.cp-side .cp-pin[aria-pressed=true],
+aside.cp-side .cp-pin:focus-visible{opacity:1}
+aside.cp-side .cp-pin[aria-pressed=true]{color:#0f172a}
+aside.cp-side .cp-pin:hover{color:#0f172a;transform:scale(1.14) rotate(-12deg)}
+
+/* Sticky Minimal Footer ("Settings") */
+aside.cp-side .cp-foot{
+  margin-top:auto;
+  padding-top:8px;
+  border-top:1px solid rgba(15,23,42,.09);
+  background:transparent;
+  position:sticky;
+  bottom:0;
+  flex-shrink:0;
+}
+
+/* Compact Mode Preservation */
+@media(min-width:768px){
+  aside.cp-side[data-compact=true]{padding:14px 8px 10px;width:72px}
+  aside.cp-side[data-compact=true] .cp-brand{position:relative;justify-content:center;padding-inline:0;gap:0}
+  aside.cp-side[data-compact=true] .cp-brand .sidebar-toggle{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.8);margin:auto;background:transparent}
+  aside.cp-side[data-compact=true] .cp-brand:is(:hover,:has(.sidebar-toggle:focus-visible)) img{opacity:0;transform:scale(.8)}
+  aside.cp-side[data-compact=true] .cp-brand:is(:hover,:has(.sidebar-toggle:focus-visible)) .sidebar-toggle{opacity:1;transform:scale(1)}
+  aside.cp-side[data-compact=true] .cp-brand span,
+  aside.cp-side[data-compact=true] .cp-cta span,
+  aside.cp-side[data-compact=true] .cp-nav span,
+  aside.cp-side[data-compact=true] .cp-sec-label,
+  aside.cp-side[data-compact=true] .cp-chats{display:none}
+  aside.cp-side[data-compact=true] button.cp-nav,
+  aside.cp-side[data-compact=true]>button.cp-cta{justify-content:center;padding:9px;gap:0;width:100%}
+  aside.cp-side[data-compact=true]>button.cp-cta{background:transparent;box-shadow:none;color:#0f172a;margin-bottom:4px}
+  aside.cp-side[data-compact=true]>button.cp-cta svg{color:#0f172a;stroke-width:2.3}
+  aside.cp-side[data-compact=true]>button.cp-cta:hover:not(:disabled){background:rgba(15,23,42,.07);color:#0f172a;box-shadow:none;transform:none}
+  aside.cp-side[data-compact=true]>button.cp-cta::after{display:none}
+  aside.cp-side[data-compact=true] button.cp-nav::after{display:none}
+  aside.cp-side[data-compact=true] button.cp-nav:hover{transform:none}
+}
+
+@keyframes cp-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cp-row{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+@keyframes cp-dot-pulse{0%{box-shadow:0 0 0 0 rgba(15,23,42,.38)}70%{box-shadow:0 0 0 5px rgba(15,23,42,0)}100%{box-shadow:0 0 0 0 rgba(15,23,42,0)}}
+
+@media(prefers-reduced-motion:reduce){
+  aside.cp-side .cp-brand,
+  aside.cp-side>button.cp-cta,
+  aside.cp-side button.cp-nav,
+  aside.cp-side .cp-chat-row,
+  aside.cp-side button.cp-nav::after{animation:none!important}
+  aside.cp-side button.cp-nav,aside.cp-side .cp-chat-btn,aside.cp-side>button.cp-cta::after{transition:none!important}
+}

@@ -1,0 +1,14 @@
+rules:
+  - id: redundant-branch
+    languages: [python]
+    message: Both branches return the same value.
+    severity: INFO
+    pattern: |
+      $X if $COND else $X
+    paths:
+      include: ["*.py"]
+  - id: redundant-js-branch
+    languages: [javascript, typescript]
+    message: Both branches return the same value.
+    severity: INFO
+    pattern: "$COND ? $X : $X"

@@ -1,0 +1,64 @@
+/* Minimal Classic-Style 3-Level Branching Tree Flowchart with Flow Animations */
+.tf-wrap{width:100%;display:grid;gap:10px;color:#171717}
+.tf-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tf-head h2{font-size:1.5rem;font-weight:700;letter-spacing:-.03em;margin:0}
+.tf-sub{font-size:13px;color:#57534e;margin:0}
+
+.tf-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}
+.tf-zoom{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1px solid #e5e5e3;border-radius:11px;padding:3px}
+.tf-zoom button{padding:5px;border-radius:7px;border:0;background:transparent;color:#292524;display:grid;place-items:center}
+.tf-zoom button:hover:not(:disabled){background:#eeede9;transform:none}
+.tf-zoom button:disabled{opacity:.35}
+.tf-zoom span{font-size:12px;font-weight:650;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* Pan/Zoom Dot Grid Canvas (Classic clean look) */
+.tf-board{height:max(460px,calc(100dvh - 205px));overflow:auto;cursor:grab;background:radial-gradient(#19191920 1px,transparent 1px) 0 0/18px 18px,#faf9f6;border:1px solid #e5e5e3;border-radius:18px;user-select:none;padding:28px 24px}
+.tf-board:active{cursor:grabbing}
+
+/* 3-Column Tree Layout: [Root] --branches--> [Layer] --branches--> [Tech / Files] */
+.tf-tree{display:inline-flex;align-items:center;gap:0;min-width:100%;min-height:100%;transform-origin:top left}
+
+/* Root Black Card (Classic .map-origin) */
+.tf-root{flex:0 0 auto;min-width:185px;max-width:240px;padding:18px 20px;border-radius:18px;background:#171717;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.18);display:grid;gap:4px;animation:tf-in .35s cubic-bezier(.16,1,.3,1) backwards}
+.tf-root strong{font-size:16px;font-weight:720;letter-spacing:-.02em;overflow-wrap:anywhere}
+.tf-root small{font-size:12px;color:#d4d4d8;font-variant-numeric:tabular-nums}
+
+/* Branching List (shared for Level 1 & Level 2!) */
+.tf-branches{display:flex;flex-direction:column;justify-content:center}
+.tf-branch{position:relative;display:flex;align-items:center;padding:8px 0 8px 46px}
+
+/* Crisp Animated Tree Connectors */
+.tf-branch::before{content:"";position:absolute;left:0;top:0;height:100%;border-left:1.5px solid #a8a29e}
+.tf-branch:first-child::before{top:50%;height:50%}
+.tf-branch:last-child::before{height:50%}
+.tf-branch:only-child::before{display:none}
+.tf-branch::after{content:"";position:absolute;left:0;top:50%;width:46px;height:1.5px;background:linear-gradient(90deg,#a8a29e,#52525b,#a8a29e);background-size:200% 100%;animation:tf-flow 2.4s linear infinite}
+
+/* Horizontal stem leaving Root & leaving Layer nodes with children */
+.tf-stem{flex:0 0 auto;width:36px;height:1.5px;position:relative;background:linear-gradient(90deg,#171717,#a8a29e)}
+.tf-stem::after{content:"";position:absolute;top:-2.5px;left:0;width:6px;height:6px;border-radius:50%;background:#171717;animation:tf-dot 1.9s ease-in-out infinite}
+
+/* Layer Card (Frontend / Backend / Database / Support) */
+.tf-layer-card{flex:0 0 auto;width:210px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;text-align:left;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid #d6d3d1;box-shadow:0 6px 18px rgba(0,0,0,.06);transition:transform .2s cubic-bezier(.16,1,.3,1),border-color .18s ease,background .18s ease,color .18s ease,box-shadow .2s ease;animation:tf-in .4s cubic-bezier(.16,1,.3,1) backwards}
+.tf-layer-card:hover{border-color:#171717;transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.11)}
+.tf-layer-card[aria-pressed=true]{background:#171717;color:#fff;border-color:#171717}
+.tf-layer-card strong{font-size:15.5px;font-weight:720;letter-spacing:-.02em}
+.tf-layer-card .tf-meta{grid-column:1/-1;font-size:12px;color:#57534e;font-variant-numeric:tabular-nums}
+.tf-layer-card[aria-pressed=true] .tf-meta{color:#d4d4d8}
+.tf-layer-card small{grid-column:1/-1;font-size:11px;font-weight:600;color:#78716c}
+.tf-layer-card[data-warn=true] small{color:#b91c1c}
+.tf-layer-card[aria-pressed=true][data-warn=true] small{color:#fca5a5}
+.tf-layer-card[data-empty=true]{opacity:.55;border-style:dashed;box-shadow:none}
+
+/* Child Tech Node (HTML, CSS, JS, Python, Java, PostgreSQL, SQLite...) */
+.tf-leaf{flex:0 0 auto;min-width:170px;display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:12px;background:#fff;border:1px solid #e5e5e3;box-shadow:0 3px 10px rgba(0,0,0,.04);text-align:left;transition:transform .18s cubic-bezier(.16,1,.3,1),border-color .16s ease,box-shadow .18s ease;animation:tf-in .44s cubic-bezier(.16,1,.3,1) backwards}
+.tf-leaf:hover{border-color:#171717;transform:translateX(3px);box-shadow:0 8px 18px rgba(0,0,0,.09)}
+.tf-leaf-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.tf-leaf b{display:block;font-size:13px;font-weight:660;color:#171717;line-height:1.2}
+.tf-leaf small{display:block;font-size:11px;color:#64748b;font-variant-numeric:tabular-nums}
+.tf-leaf-warn{margin-left:auto;font-size:10.5px;font-weight:750;color:#b91c1c;background:#fef2f2;padding:2px 6px;border-radius:999px;font-variant-numeric:tabular-nums}
+
+@keyframes tf-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes tf-flow{from{background-position:200% 0}to{background-position:0% 0}}
+@keyframes tf-dot{0%{left:0;opacity:.3}50%{opacity:1}100%{left:calc(100% - 6px);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.tf-root,.tf-layer-card,.tf-leaf,.tf-branch::after,.tf-stem::after{animation:none!important}}
