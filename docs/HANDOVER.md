@@ -31,7 +31,7 @@ GET /api/status reports configuration. GET /api/tools checks scanner availabilit
 Run the tests with the configured environment.
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests
+.\.venv\Scripts\python.exe -m unittest discover -s tests -t .
 ```
 
 Before wider deployment, verify access roles, rule and format approval, data retention, authorized AI usage, workload limits and browser support. Evaluate false alarms, missed issues and AI accuracy against human-reviewed examples. Record exceptions and sign-off separately.

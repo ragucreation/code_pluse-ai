@@ -1,2 +1,144 @@
-# code_pluse-ai
-a code review and  security ai
+<p align="center"><img src="docs/banner.svg" width="100%" alt="CodePulse — Local code review and security assistant"></p>
+
+<p align="center"><strong>Creator & Developer</strong> &nbsp; Raghuvaran · <a href="https://github.com/ragucreation">@ragucreation</a></p>
+
+<p align="center">
+  <a href="#quick-start">Install</a> · <a href="#first-review">Try a sample</a> · <a href="#screenshots">Screenshots</a> · <a href="#ai-and-privacy">AI & privacy</a> · <a href="#development">Development</a>
+</p>
+
+CodePulse turns a source ZIP into a review you can follow from a project overview down to a single line. Run local checks, inspect the evidence, and decide which findings need work. An optional AI assistant explains selected results. You can run your first review without an API key.
+
+![Project overview showing scan coverage, priority findings, a risk map and scanner status](docs/screenshots/overview.png)
+
+## Quick start
+
+These instructions target **Windows PowerShell**. Use Python 3.12, Node.js 22.22 with npm, Git, and [Gitleaks 8.28.0](https://github.com/gitleaks/gitleaks/releases/tag/v8.28.0). Put the extracted gitleaks.exe on PATH or in the project's `.tools` directory. The Python requirements install Ruff, Bandit and Semgrep. npm installs ESLint and the frontend dependencies.
+
+```powershell
+git clone https://github.com/ragucreation/code_pluse-ai.git
+Set-Location code_pluse-ai
+
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+npm.cmd ci
+npm.cmd run build
+.\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+Open **[CodePulse](http://127.0.0.1:8000/)**. Keep the terminal open. FastAPI serves the compiled interface and the API on the same port. On subsequent launches, run the final command from the repository root. Rebuild after frontend changes. Stop the server with Ctrl+C.
+
+## First review
+
+1. Choose **New chat** and upload [CodePulse-orders.zip](samples/CodePulse-orders.zip). This small, intentionally incomplete example contains a React button, a Python endpoint and a database call. It is input for static review, not a runnable store.
+2. Read the validation result and choose **Run scan**. Follow the progress indicator, then check **Overview** for incomplete tools or excluded files.
+3. Open **Result** and select a finding. Check the scanner, rule, file, line and message. Open the file to inspect available context. **My Tasks** tracks work independently of the scan. Assignments are local labels.
+4. In **Data Flow**, choose **Guided Code Tour**. Pick a starting step, move between related snippets and leave notes. The diagram infers relationships from source. It cannot establish the exact runtime order.
+5. Open **Report**, review the optional AI commentary, then export PDF, Word, HTML or JSON. Filters narrow the on-screen findings. Downloads contain the full report.
+6. Return through **Scan History → Continue Review** to resume a saved position in this browser.
+
+Try [the seven-file mixed project](samples/CodePulse-mind-map.zip) for the overview shown above or [the 50-file demo](samples/CodePulse-demo.zip) for filtering and review practice.
+
+## Screenshots
+
+These images show the built application with local sample scan results in a separate browser profile. The capture uses replayed scanner results and simulated upload validation. No personal projects or live AI conversations appear here.
+
+| Upload and validation | Report and export |
+| --- | --- |
+| [![Upload a project ZIP](docs/screenshots/upload.png)](docs/screenshots/upload.png) | [![Read a scan report](docs/screenshots/report.png)](docs/screenshots/report.png) |
+
+### Follow a request through the code
+
+![Data flow for the sample order project](docs/screenshots/workflow.png)
+
+<details>
+<summary>Open the guided walkthrough</summary>
+
+![Code tour showing the current step and local notes](docs/screenshots/tour.png)
+
+![Code viewer with sample order code](docs/screenshots/code.png)
+
+</details>
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Source ZIP] --> B{Validate}
+    B -->|Rejected| C[File and reason]
+    B -->|Accepted| D[Local scanners]
+    D --> E[Findings and coverage]
+    E --> F[Review workspace]
+    F --> G[Report]
+    F -->|Optional| H[AI explanation]
+    H -->|If included| G
+```
+
+| Layer | Technology and responsibility |
+| --- | --- |
+| Interface | React 19, TypeScript, Vite, Tailwind CSS, Lucide and Motion. Dagre helps lay out project graphs. |
+| API | Python, FastAPI, Pydantic and Uvicorn. The review endpoint streams progress as newline-delimited JSON. |
+| Python | Ruff checks code quality. Bandit is limited to B101 in the ZIP pipeline. |
+| JavaScript and TypeScript | ESLint with TypeScript parsing checks JS, JSX, TS, TSX, MJS and CJS. |
+| Cross-language checks | Semgrep runs the [local rule set](scripts/quality.yml). Gitleaks inspects text snapshots without Git history. |
+| Dependency review | Local manifest checks plus optional OSV advisory lookup for selected exact package versions. OWASP assessments are manual review records. |
+| Storage and exports | SQLite stores local summaries and configuration. IndexedDB stores detailed browser scans. ReportLab and python-docx create PDF and Word downloads. |
+
+The quality gate evaluates displayed findings against configured thresholds. A partial scan cannot pass. Check coverage before interpreting a low count. Reports are limited to the first 200 findings. See the [technical handover](docs/HANDOVER.md) for the API and workflow.
+
+## AI and privacy
+
+Use **Settings → AI provider** to choose Gemini, Claude, OpenAI, Ollama or a local OpenAI-compatible server. Local servers must already be running with a suitable model. Default ports are 11434 for Ollama and 1234 for the compatible server.
+
+For cloud providers, use the Windows settings UI or set the matching environment variable in a local `.env` file. Restart the server after changing environment settings.
+
+| Optional variable | Purpose |
+| --- | --- |
+| `GEMINI_API_KEY` | Gemini requests |
+| `ANTHROPIC_API_KEY` | Claude requests |
+| `OPENAI_API_KEY` | OpenAI requests |
+| `CODEPULSE_PASSWORD` | Require a shared local login with username `codepulse` |
+
+- **Local only** blocks cloud AI and online advisory checks. Turn on **AI preview** to inspect outgoing prompts. Global chat can use project names and scan summaries.
+- **Review these lines** asks before sharing an excerpt. **Fix File** can send an entire selected file after confirmation. Review suggested edits before using them.
+- The browser can retain source, previews, messages, reviews, bookmarks and tour notes. A summary-only database record cannot reconstruct missing code. Treat AI commentary as potentially sensitive because it may contain chat questions or quoted source.
+- Use trusted, authorized inputs on a private workstation. Uploaded projects are analyzed statically. There is no OS-level scanner sandbox or per-user tenant isolation. Keep the service on loopback. A passing gate is not a security certification.
+
+## Development
+
+| Path | Contents |
+| --- | --- |
+| [app.py](app.py) and [backend/](backend/) | API, archive validation, scanner orchestration, policies, providers and exports |
+| [src/](src/) and [public/](public/) | Workspace, code viewer, project diagrams, reports and assets |
+| [scripts/](scripts/) | CLI, JS parsing, lint runner, Semgrep rules and optional AI evaluation |
+| [tests/](tests/) | Backend regression tests |
+| [evaluation/accuracy.md](evaluation/accuracy.md) | Historical AI review of a small synthetic sample |
+
+Run from the repository root after building the frontend.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -t .
+.\.venv\Scripts\python.exe scripts\codepulse_ci.py --path samples\CodePulse-orders.zip --json review.json
+```
+
+The CLI returns `0` on pass, `1` when the quality gate fails and `2` for an input or processing error. Sample projects contain deliberate findings, so a failing gate can be expected.
+
+### Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Missing dist directory | Run `npm.cmd ci` and `npm.cmd run build` before starting Uvicorn. |
+| Missing scanner or partial result | Open [tool status](http://127.0.0.1:8000/api/tools), verify Node and Gitleaks, and use the same virtual environment for installation and launch. |
+| Missing source preview | Re-scan in the same browser. A possible secret or incomplete secret check can prevent previews. |
+| AI unavailable | Verify the provider, selected model, local server or key, and Local only setting. |
+
+### ZIP validation policy
+
+A single unsupported, oversized, invalid UTF-8 or binary file rejects the whole upload before scanning. Use a source-only ZIP without generated assets, images, nested archives or private environment files. The same validation runs for preflight and the scan itself. The current project defaults in [backend/review.py](backend/review.py) are:
+
+- Language checks: py, js, jsx, ts, tsx, mjs, cjs.
+- Additional text for project context and secret checks: html, htm, css, scss, vue, svelte, sql, java, go, rs, rb, php, cs, json, jsonc, yaml, yml, toml, ini, cfg, xml, md, mdx, rst, txt, svg.
+- Named files: README, LICENSE, NOTICE, Dockerfile, Makefile, .gitignore, .dockerignore, .editorconfig, .env.example, yarn.lock, pnpm-lock.yaml, poetry.lock, uv.lock, Pipfile, Pipfile.lock, Cargo.lock, go.mod, go.sum.
+
+Matching is case-insensitive. Inclusion does not imply full language analysis. Confirm the list with the project owner before acceptance.

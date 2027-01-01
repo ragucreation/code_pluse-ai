@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="264" viewBox="0 0 1200 264" role="img" aria-labelledby="t">
+<title id="t">CodePulse — Local code review and security assistant</title>
+<defs>
+ <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#627974" opacity=".33"/></pattern>
+ <linearGradient id="bg"><stop stop-color="#101719"/><stop offset="1" stop-color="#163731"/></linearGradient>
+ <path id="wave" d="M590 134H698L722 99L757 166L803 50L850 215L887 114L911 149L927 134H1200"/>
+</defs>
+<rect width="1200" height="264" rx="26" fill="url(#bg)"/>
+<rect x="540" width="650" height="258" fill="url(#grid)"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="62" y="66" font-size="16" letter-spacing="4" font-weight="600" fill="#74e8c0">DEVELOPER TOOLS</text>
+<text x="57" y="157" font-size="88" letter-spacing="-4" fill="#fafaf5"><tspan font-weight="700">Code</tspan>Pulse</text>
+<text x="62" y="207" font-size="24" fill="#d7e3e1">Local code review and security assistant</text>
+</g>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+<use href="#wave" stroke="#599b89" stroke-width="4"/>
+<use href="#wave" stroke="#83ffd3" stroke-width="6" stroke-dasharray="166 940"><animate attributeName="stroke-dashoffset" from="166" to="-940" dur="4.8s" repeatCount="indefinite"/></use>
+</g></svg>

@@ -18,3 +18,4 @@ __pycache__/
 !samples/CodePulse-mind-map.zip
 evaluation/*.json
 
+!samples/CodePulse-orders.zip
