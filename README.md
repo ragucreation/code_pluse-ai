@@ -3,12 +3,22 @@
 <p align="center"><strong>Creator & Developer</strong> &nbsp; Raghuvaran · <a href="https://github.com/ragucreation">@ragucreation</a></p>
 
 <p align="center">
-  <a href="#quick-start">Install</a> · <a href="#first-review">Try a sample</a> · <a href="#screenshots">Screenshots</a> · <a href="#ai-and-privacy">AI & privacy</a> · <a href="#development">Development</a>
+  <a href="#guide">Guide &amp; videos</a> &middot; <a href="#quick-start">Install</a> · <a href="#first-review">Try a sample</a> · <a href="#screenshots">Screenshots</a> · <a href="#ai-and-privacy">AI & privacy</a> · <a href="#development">Development</a>
 </p>
 
 CodePulse turns a source ZIP into a review you can follow from a project overview down to a single line. Run local checks, inspect the evidence, and decide which findings need work. An optional AI assistant explains selected results. You can run your first review without an API key.
 
 ![Project overview showing scan coverage, priority findings, a risk map and scanner status](docs/screenshots/overview.png)
+
+## [Guide](guide/)
+
+Start with the walkthrough for a quick look at a review, or follow the PDF to run your first scan on Windows.
+
+| Resource | What you'll see |
+| --- | --- |
+| [Installation and user guide](guide/CodePulse-Guide.pdf) | 10 pages covering PowerShell setup, a sample ZIP, code review, exports and troubleshooting. |
+| [CodePulse in action](guide/CodePulse-Story.mp4) | A 30-second narrated walkthrough from ZIP upload to flagged lines, Data Flow and Guided Code Tour. |
+| [Launch video](guide/CodePulse-Launch.mp4) | A 30-second visual tour of the workspace, from upload to report. |
 
 ## Quick start
 
