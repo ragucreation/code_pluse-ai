@@ -3,22 +3,36 @@
 <p align="center"><strong>Creator & Developer</strong> &nbsp; Raghuvaran · <a href="https://github.com/ragucreation">@ragucreation</a></p>
 
 <p align="center">
-  <a href="#guide">Guide &amp; videos</a> &middot; <a href="#quick-start">Install</a> · <a href="#first-review">Try a sample</a> · <a href="#screenshots">Screenshots</a> · <a href="#ai-and-privacy">AI & privacy</a> · <a href="#development">Development</a>
+  <a href="#guide-pdf">Guide PDF</a> &middot; <a href="#video-walkthroughs">Videos</a> &middot; <a href="#quick-start">Install</a> · <a href="#first-review">Try a sample</a> · <a href="#screenshots">Screenshots</a> · <a href="#ai-and-privacy">AI & privacy</a> · <a href="#development">Development</a>
 </p>
 
 CodePulse turns a source ZIP into a review you can follow from a project overview down to a single line. Run local checks, inspect the evidence, and decide which findings need work. An optional AI assistant explains selected results. You can run your first review without an API key.
 
 ![Project overview showing scan coverage, priority findings, a risk map and scanner status](docs/screenshots/overview.png)
 
-## [Guide](guide/)
+## Guide PDF
 
-Start with the walkthrough for a quick look at a review, or follow the PDF to run your first scan on Windows.
+**[View PDF](guide/CodePulse-Guide.pdf)** · **[Download PDF](https://github.com/ragucreation/code_pluse-ai/raw/refs/heads/main/guide/CodePulse-Guide.pdf)** · [Guide folder](guide/)
 
-| Resource | What you'll see |
-| --- | --- |
-| [Installation and user guide](guide/CodePulse-Guide.pdf) | 10 pages covering PowerShell setup, a sample ZIP, code review, exports and troubleshooting. |
-| [CodePulse in action](guide/CodePulse-Story.mp4) | A 30-second narrated walkthrough from ZIP upload to flagged lines, Data Flow and Guided Code Tour. |
-| [Launch video](guide/CodePulse-Launch.mp4) | A 30-second visual tour of the workspace, from upload to report. |
+Follow the 10-page Windows guide to install CodePulse, scan the sample ZIP, inspect flagged lines and export your first report. Turn to page 10 for privacy settings and troubleshooting.
+
+## Video walkthroughs
+
+### CodePulse in action
+
+Follow a sample order from ZIP upload to flagged lines, Data Flow and Guided Code Tour.
+
+https://github.com/user-attachments/assets/49248224-864f-4911-9d6f-d019c782618f
+
+[Download the narrated walkthrough](guide/CodePulse-Story.mp4?raw=true) · 30 seconds
+
+### Launch video
+
+See the review workspace, scanner results and report in a short visual tour.
+
+https://github.com/user-attachments/assets/0aa8b0dd-7738-4caa-8b37-56d878e16737
+
+[Download the launch video](guide/CodePulse-Launch.mp4?raw=true) · 30 seconds
 
 ## Quick start
 
