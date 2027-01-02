@@ -3,7 +3,7 @@
 <p align="center"><strong>Creator & Developer</strong> &nbsp; Raghuvaran · <a href="https://github.com/ragucreation">@ragucreation</a></p>
 
 <p align="center">
-  <a href="#guide-pdf">Guide PDF</a> &middot; <a href="#video-walkthroughs">Videos</a> &middot; <a href="#quick-start">Install</a> · <a href="#first-review">Try a sample</a> · <a href="#screenshots">Screenshots</a> · <a href="#ai-and-privacy">AI & privacy</a> · <a href="#development">Development</a>
+  <a href="#guide-pdf">Guide PDF</a> &middot; <a href="#video-walkthroughs">Videos</a> &middot; <a href="#quick-start">Install</a> · <a href="#first-review">Try a sample</a> · <a href="#screenshots">Screenshots</a> · <a href="#tools-and-technologies">Tools</a> · <a href="#ai-and-privacy">AI & privacy</a> · <a href="#development">Development</a>
 </p>
 
 CodePulse turns a source ZIP into a review you can follow from a project overview down to a single line. Run local checks, inspect the evidence, and decide which findings need work. An optional AI assistant explains selected results. You can run your first review without an API key.
@@ -107,15 +107,44 @@ flowchart LR
     H -->|If included| G
 ```
 
-| Layer | Technology and responsibility |
+## Tools and technologies
+
+A ZIP scan reads source files without running the uploaded application. CodePulse selects checks by file type. Start with **Overview** to see which tools finished, then open **Result** to read the rule, file, line and message behind each finding.
+
+### What runs automatically?
+
+| Tool | What is it? | What does CodePulse check? |
+| --- | --- | --- |
+| **[Ruff](https://docs.astral.sh/ruff/)** | A Python linter that flags likely mistakes and hard-to-maintain code. | The ZIP pipeline selects `E4`, `E7`, `E9`, `F` and `C901`. Examples include unused imports, undefined names and functions with too many decision paths. |
+| **[ESLint](https://eslint.org/)** | A rule-based checker for JavaScript. The TypeScript ESLint parser lets it read TypeScript too. | For JS, JSX, MJS, CJS, TS and TSX, it flags unreachable code, duplicate keys or imports, debugger statements, constant conditions, loose equality and complexity above 10. See the [seven rules](scripts/lint.mjs). |
+| **[Bandit](https://bandit.readthedocs.io/)** | A Python security scanner that examines the structure of source code. | CodePulse enables only [B101](https://bandit.readthedocs.io/en/latest/plugins/b101_assert_used.html), which flags `assert` statements. Python can remove assertions in optimized runs. Check whether the application relies on one for a required validation step. |
+| **[Semgrep](https://semgrep.dev/docs/)** | A static analysis tool that matches code against patterns. | Two [local rules](scripts/quality.yml) look for conditional expressions that return the same value on both sides in Python and JavaScript or TypeScript. These are logic checks. |
+| **[Gitleaks](https://github.com/gitleaks/gitleaks)** | A scanner for text that resembles a credential or secret. | It checks temporary copies of accepted text files and hides matched values. It does not inspect Git history. A possible secret or incomplete secret check can prevent a source preview. |
+
+**Reading a result.** Suppose Semgrep flags `isMember ? 10 : 10`. Both branches return 10. Check the pricing requirement before editing. If everyone gets the same discount, simplify the expression. If members should get a different rate, correct the values and test both cases.
+
+### What needs your input?
+
+| Feature | What is it? | How to use it |
+| --- | --- | --- |
+| **[OSV](https://osv.dev/)** | An open database of published vulnerabilities in software packages. | Local dependency checks read manifests. In **Security > Dependencies**, select exact package versions to look up online. A range without a resolved version can remain unchecked. Local only blocks the online lookup. |
+| **[OWASP Top 10](https://owasp.org/www-project-top-ten/)** | A list of common web application security risks that guides manual review. | Record your assessment and notes in **Security**. For access control, document which users should be able to open a record and what evidence you checked. Marking a category reviewed records a decision without running another test. |
+| **AI assistant** | An optional language model that explains findings and suggests changes. | Choose Gemini, Claude, OpenAI, Ollama or a local OpenAI-compatible server. Review the proposed change against the source and run your tests before accepting it. |
+
+### What powers the app?
+
+| Area | Tools and their roles |
 | --- | --- |
-| Interface | React 19, TypeScript, Vite, Tailwind CSS, Lucide and Motion. Dagre helps lay out project graphs. |
-| API | Python, FastAPI, Pydantic and Uvicorn. The review endpoint streams progress as newline-delimited JSON. |
-| Python | Ruff checks code quality. Bandit is limited to B101 in the ZIP pipeline. |
-| JavaScript and TypeScript | ESLint with TypeScript parsing checks JS, JSX, TS, TSX, MJS and CJS. |
-| Cross-language checks | Semgrep runs the [local rule set](scripts/quality.yml). Gitleaks inspects text snapshots without Git history. |
-| Dependency review | Local manifest checks plus optional OSV advisory lookup for selected exact package versions. OWASP assessments are manual review records. |
-| Storage and exports | SQLite stores local summaries and configuration. IndexedDB stores detailed browser scans. ReportLab and python-docx create PDF and Word downloads. |
+| Browser interface | **React 19** builds interactive components. **React DOM** displays them in the browser. **TypeScript** checks types during the build. |
+| Layout and motion | **Tailwind CSS** styles the workspace. **clsx** combines conditional styles and **tailwind-merge** resolves conflicting classes. **Lucide** supplies icons, **Motion** animates transitions and **react-markdown** displays formatted AI replies. |
+| Data Flow | **Dagre** positions connected steps in the diagram. The [import parser](scripts/imports.mjs) helps identify file relationships. Use the source to confirm the inferred path. |
+| Build and automation | **npm** installs JavaScript dependencies. **Node.js** runs the lint and parsing scripts. **Vite** bundles the interface. The [Python CLI](scripts/codepulse_ci.py) runs checks from a terminal or CI job. |
+| Local server | **Python** coordinates the scanners. **FastAPI** defines the API, **Pydantic** validates structured inputs and **Uvicorn** runs the server. Scan progress arrives as newline-delimited JSON. |
+| Configuration and connections | **python-dotenv** loads local settings from `.env`. **HTTPX** sends requests to configured providers and OSV. On Windows, **pywin32** gives the app access to Windows data protection for stored provider keys. |
+| Saved reviews | **SQLite** stores local summaries and settings. **IndexedDB** keeps detailed review data in the browser profile. A summary alone cannot restore the original source. |
+| Reports | **ReportLab** creates PDFs and **python-docx** creates editable Word documents. HTML is available for browser viewing and JSON for further processing. |
+
+See the [ZIP pipeline](backend/review.py), [Python requirements](requirements.txt) and [JavaScript dependencies](package.json) for the exact configuration.
 
 The quality gate evaluates displayed findings against configured thresholds. A partial scan cannot pass. Check coverage before interpreting a low count. Reports are limited to the first 200 findings. See the [technical handover](docs/HANDOVER.md) for the API and workflow.
 
