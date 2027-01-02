@@ -36,7 +36,7 @@ class LineRow(BaseModel):
 
 class LineTable(BaseModel):
     file: str = Field(max_length=400)
-    rows: list[LineRow] = Field(max_length=250)
+    rows: list[LineRow] = Field(max_length=1000)
 
 
 class Report(BaseModel):
@@ -44,7 +44,7 @@ class Report(BaseModel):
     subtitle: str = Field(max_length=1200)
     evidenceLabel: str = Field(default="Scanner evidence · Local static tools", max_length=120)
     kpis: list[KpiItem] = Field(default_factory=list, max_length=8)
-    lineTables: list[LineTable] = Field(default_factory=list, max_length=250)
+    lineTables: list[LineTable] = Field(default_factory=list, max_length=600)
     sections: list[Section] = Field(max_length=15)
 
 

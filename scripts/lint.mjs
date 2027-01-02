@@ -14,10 +14,10 @@ for (const [index, [extension, text]] of JSON.parse(fs.readFileSync(0,'utf8')).e
     rules:{complexity:['warn',10],'no-debugger':'error','no-unreachable':'error','no-dupe-keys':'error',
            'no-constant-condition':'error','eqeqeq':'warn','no-duplicate-imports':'error'}
   },{filename:'source.'+extension,allowInlineConfig:false})
-  for(const error of errors.slice(0,201)){
+  for(const error of errors.slice(0,200)){
     output.push({index,line:error.line,originalSeverity:error.severity,rule:error.ruleId||'syntax',message:error.message})
-    if(output.length>=201)break
+    if(output.length>=2000)break
   }
-  if(output.length>=201)break
+  if(output.length>=2000)break
 }
 process.stdout.write(JSON.stringify(output))

@@ -70,35 +70,41 @@ class ReviewTests(unittest.TestCase):
                      archive({"big.js":b"x"*(5*1024*1024+1)}),archive({})]:
             self.assertEqual(client.post("/api/review",content=data).status_code,422)
 
-    def test_reject_mixed_upload_before_scanning(self):
-        for name, content in [
-            ("large.py", b"x" * (5*1024*1024+1)),
-            ("image.png", b"not source"), ("unknown.xyz", "text"),
-            ("bad.md", b"bad\xff"), ("hidden.txt", b"bad\x00"),
-            ("inner.rar", "nested"), ("a.js", b"PK\x03\x04"),
-        ]:
-            body = archive({"main.py": "pass", name:content})
-            with self.subTest(name=name), patch("review.subprocess.run") as run:
-                for endpoint in ("/api/validate", "/api/review"):
-                    res = client.post(endpoint, content=body)
-                    self.assertEqual(res.status_code, 422)
-                    self.assertIn(name, res.json()["detail"])
-                run.assert_not_called()
+    def test_auto_skip_non_source_and_vendor(self):
+        body = archive({
+            "main.py": "pass",
+            "large.py": b"x" * (5*1024*1024+1),
+            "image.png": b"not source",
+            "unknown.xyz": "text",
+            "bad.md": b"bad\xff",
+            "hidden.txt": b"bad\x00",
+            "inner.rar": "nested",
+            "a.js": b"PK\x03\x04",
+            "node_modules/pkg/index.js": "console.log(1)",
+            ".env.local": "SECRET=123",
+        })
+        res = client.post("/api/validate", content=body)
+        self.assertEqual(res.status_code, 200)
+        info = res.json()
+        self.assertTrue(info["valid"])
+        self.assertEqual(info["scannable"], 1)
+        self.assertEqual(info["oversized"], 1)
+        self.assertEqual(info["skipped"], 9)
 
     def test_archive_limits_and_conflicts(self):
         from review import unpack_zip
         from fastapi import HTTPException
         for files in ({"a.py":"x","a.py/b.py":"y"}, {"dir/":"data","a.py":"x"},
-                      {f"{i}.py":"x" for i in range(251)}):
+                      {f"{i}.py":"x" for i in range(25001)}):
             with self.assertRaises(HTTPException):
                 unpack_zip(archive(files))
         buf = io.BytesIO()
         with zipfile.ZipFile(buf,"w",zipfile.ZIP_DEFLATED) as z:
-            for i in range(41):
+            for i in range(205):
                 z.writestr(f"{i}.txt", b"x"*(5*1024*1024))
         with self.assertRaises(HTTPException) as ctx:
             unpack_zip(buf.getvalue())
-        self.assertIn("200 MiB", ctx.exception.detail)
+        self.assertIn("1024 MiB", ctx.exception.detail)
 
     def test_validate_endpoint(self):
         ok = client.post("/api/validate", content=archive({"src/app.PY":"x = 1", "README.md":"x", "package.json":"{}", "LICENSE":"ok", "limit.ts":b"x"*(5*1024*1024)}))

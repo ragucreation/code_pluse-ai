@@ -27,6 +27,15 @@ from fastapi import HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 
 MB = 1024**2
+MAX_ENTRIES = 25000
+MAX_FINDINGS = 1000
+SKIP_DIRS = {
+    "node_modules", ".local", "dist", "build", ".git", "__pycache__",
+    ".venv", ".next", "coverage", ".vercel", ".cache", ".turbo",
+    ".nuxt", ".output", "out", "target", "wasm",
+}
+ALLOWED_ENV = {".env.example", ".env.sample", ".env.template"}
+MINIFIED_SUFFIXES = (".min.js", ".min.mjs", ".min.cjs", ".bundle.js")
 RUFF = Path(sys.executable).with_name("ruff.exe" if sys.platform == "win32" else "ruff")
 _ROOT = Path(__file__).resolve().parent.parent
 _SCRIPTS = _ROOT / "scripts"
@@ -39,8 +48,8 @@ async def review(request: Request, project_id:int | None=None):
         raise HTTPException(404,"Project not found.")
     body = bytearray()
     async for chunk in request.stream():
-        if len(body) + len(chunk) > 50 * MB:
-            raise HTTPException(413, "ZIP exceeds 50 MiB.")
+        if len(body) + len(chunk) > 500 * MB:
+            raise HTTPException(413, "ZIP exceeds 500 MiB.")
         body.extend(chunk)
     if request.headers.get("accept") == "application/x-ndjson":
         return StreamingResponse(events(body,project_id),media_type="application/x-ndjson",headers={"Cache-Control":"no-store"})
@@ -147,17 +156,17 @@ def readable_sources(texts, alerts, counts):
 async def validate(request: Request):
     body = bytearray()
     async for chunk in request.stream():
-        if len(body) + len(chunk) > 50 * MB:
-            raise HTTPException(413, "ZIP exceeds 50 MiB.")
+        if len(body) + len(chunk) > 500 * MB:
+            raise HTTPException(413, "ZIP exceeds 500 MiB.")
         body.extend(chunk)
     try:
-        texts, scripts, sources, excluded, skipped, entries, total = await run_in_threadpool(unpack_zip, body)
+        texts, scripts, sources, excluded, skipped, entries, total, oversized = await run_in_threadpool(unpack_zip_info, body)
         return dict(
             valid=True,
             entries=entries,
             scannable=len(sources) + len(scripts),
             skipped=skipped,
-            oversized=0,
+            oversized=oversized,
             unpackedBytes=total,
         )
     except HTTPException:
@@ -179,21 +188,21 @@ TEXT_NAMES = set(
 )
 
 
-def unpack_zip(body):
+def unpack_zip_info(body):
     excluded = []
     texts = {}
     scripts = {}
     sources = {}
     seen = set()
-    total = skipped = entries = 0
-    if len(body) > 50 * MB:
-        raise HTTPException(413, "ZIP exceeds 50 MiB.")
+    total = skipped = entries = oversized = 0
+    if len(body) > 500 * MB:
+        raise HTTPException(413, "ZIP exceeds 500 MiB.")
     with zipfile.ZipFile(io.BytesIO(body)) as archive:
-        if len(archive.filelist) > 250:
-            raise HTTPException(422, "Maximum 250 ZIP entries.")
+        if len(archive.filelist) > MAX_ENTRIES:
+            raise HTTPException(422, f"Maximum {MAX_ENTRIES:,} ZIP entries.")
         entries = len(archive.filelist)
-        if sum(item.file_size for item in archive.filelist) > 200 * MB:
-            raise HTTPException(422, "Limit 200 MiB unpacked.")
+        if sum(item.file_size for item in archive.filelist) > 1024 * MB:
+            raise HTTPException(422, "Limit 1024 MiB unpacked.")
         files, directories = set(), set()
         for entry in archive.infolist():
             name = entry.orig_filename
@@ -220,18 +229,35 @@ def unpack_zip(body):
                 directories.add(path.casefold())
                 continue
             files.add(path.casefold())
+            # Auto-skip vendor/build/cache directories without reading their contents
+            if set(parts[:-1]) & SKIP_DIRS:
+                skipped += 1
+                continue
+            # Never read private .env* files (allow .env.example/.sample/.template)
+            base = parts[-1]
+            if base.startswith(".env") and base not in ALLOWED_ENV:
+                skipped += 1
+                continue
+            if base.endswith(MINIFIED_SUFFIXES):
+                skipped += 1
+                continue
             if entry.file_size > 5 * MB:
-                raise HTTPException(422, f"{name} exceeds 5 MiB. Remove or split this file.")
+                oversized += 1
+                skipped += 1
+                continue
             ext = Path(name).suffix.lower().lstrip(".")
-            if ext not in TEXT_TYPES and parts[-1] not in TEXT_NAMES:
-                raise HTTPException(422, f"Unsupported file: {name}. Remove it and upload a source-only ZIP.")
+            if ext not in TEXT_TYPES and base not in TEXT_NAMES:
+                skipped += 1
+                continue
             data = archive.read(entry)
             if data.startswith((b"MZ", b"\x7fELF", b"PK\x03\x04", b"%PDF-")) or re.search(rb"[\x00-\x08\x0e-\x1f]", data):
-                raise HTTPException(422, f"Binary or nested content in {name}. Only text is allowed.")
+                skipped += 1
+                continue
             try:
                 text = data.decode("utf-8-sig")
             except UnicodeDecodeError:
-                raise HTTPException(422, f"Convert {name} to UTF-8 text.") from None
+                skipped += 1
+                continue
             texts[name] = data
             if ext in SCRIPT_TYPES:
                 scripts[name] = [ext, text]
@@ -242,7 +268,11 @@ def unpack_zip(body):
                 excluded.append({"file":name,"reason":"Outside language scope"})
     if not texts:
         raise HTTPException(422, "Include at least one text file.")
-    return texts, scripts, sources, excluded, skipped, entries, total
+    return texts, scripts, sources, excluded, skipped, entries, total, oversized
+
+
+def unpack_zip(body):
+    return unpack_zip_info(body)[:7]
 
 
 def inspect_zip(body,progress=lambda *args: None):
@@ -260,7 +290,9 @@ def inspect_zip(body,progress=lambda *args: None):
             if tool in ("Bandit","Semgrep"):
                 if not isinstance(result,dict) or not isinstance(result.get("results"),list):
                     raise ValueError()
-                if result.get("errors"):
+                errs=result.get("errors") or []
+                fatal=[e for e in errs if not (tool=="Semgrep" and isinstance(e,dict) and e.get("level")=="warn")]
+                if fatal:
                     errors[tool]="Some files could not be analyzed. Check syntax and supported file types."
             elif not isinstance(result,list):
                 raise ValueError()
@@ -279,7 +311,7 @@ def inspect_zip(body,progress=lambda *args: None):
     scanned = 0
     for name, data in sources.items():
         remaining = 30 - (time.monotonic() - started)
-        if remaining <= 0 or len(findings) >= 200:
+        if remaining <= 0 or len(findings) >= MAX_FINDINGS:
             errors["Ruff"]="Time budget reached." if remaining<=0 else "Finding limit reached."
             break
         result = run_tool("Ruff",
@@ -291,7 +323,7 @@ def inspect_zip(body,progress=lambda *args: None):
         for item in result:
             findings.append(dict(file=name, line=item["location"]["row"],
                                  rule=item["code"], originalSeverity=item.get("severity"), message=item["message"]))
-            if len(findings) > 200:
+            if len(findings) > MAX_FINDINGS:
                 break
         scanned += 1
     for finding in findings:
@@ -299,10 +331,10 @@ def inspect_zip(body,progress=lambda *args: None):
     counts = {"Ruff": [scanned,len(sources)], "ESLint":[0,len(scripts)], "Gitleaks":[0,len(texts)]}
     progress("ESLint",counts)
     if scripts:
-        items = run_tool("ESLint",[NODE, _LINT_MJS], json.dumps(list(scripts.values())).encode(), 75)
+        items = run_tool("ESLint",[NODE, _LINT_MJS], json.dumps(list(scripts.values())).encode(), 90)
         names = list(scripts)
         if items is not None:
-            counts["ESLint"][0] = len(names) if len(items)<201 else items[-1]["index"]+1
+            counts["ESLint"][0] = len(names) if len(items)<2000 else items[-1]["index"]+1
             for item in items:
                 findings.append(dict(tool="ESLint",file=names[item.pop("index")],**item))
     alerts = []
@@ -341,11 +373,13 @@ def inspect_zip(body,progress=lambda *args: None):
                         findings.append(dict(tool="Bandit",file=mapping[Path(issue["filename"]).name],
                             line=issue["line_number"],rule=issue["test_id"],originalSeverity=issue["issue_severity"],message=issue["issue_text"]))
             progress("Semgrep",counts)
+            jobs = str(min(4, max(1, os.cpu_count() or 2)))
             report = run_tool("Semgrep",[SEMGREP,"scan","--config",_QUALITY_YML,"--metrics=off",
-                "--disable-version-check","--no-git-ignore","--json","--quiet","--jobs","1",folder],b"",60)
+                "--disable-version-check","--no-git-ignore","--json","--quiet","--jobs",jobs,folder],b"",120)
             if report:
                 counts["Semgrep"][0] = len(report.get("paths",{}).get("scanned",[]))
-                if report.get("errors"):
+                fatal_sg = [e for e in (report.get("errors") or []) if not (isinstance(e,dict) and e.get("level")=="warn")]
+                if fatal_sg:
                     counts["Semgrep"][0] = 0
                 for issue in report["results"]:
                     findings.append(dict(tool="Semgrep",file=mapping[Path(issue["path"]).name],
@@ -362,21 +396,21 @@ def inspect_zip(body,progress=lambda *args: None):
     for name,(completed,eligible) in counts.items():
         if completed<eligible:
             errors.setdefault(name,"Coverage incomplete. Review excluded files and scanner limits.")
-    if len(results)>200:
-        errors["Report"]="Only the first 200 findings are shown. Split this ZIP for full results."
+    if len(results)>MAX_FINDINGS:
+        errors["Report"]=f"Only the first {MAX_FINDINGS:,} findings are shown. Split this ZIP for full results."
     graph = connections(texts,NODE,ENV)
     return dict(graph=graph,startedAt=started_at,completedAt=datetime.now(timezone.utc).isoformat(),
                 errors=errors,exitCodes=exits,excluded=excluded,tools=metadata(),
                 limitations=["Static checks only. No project execution.","Limited rules can miss issues or flag safe code.",
-                             "Gitleaks checks text snapshots without Git history.","At most 200 findings per report."],
+                             "Gitleaks checks text snapshots without Git history.",f"At most {MAX_FINDINGS:,} findings per report."],
                 inventory=inventory(texts,alerts,counts),dependencies=dependency_checks(texts),sourceFiles=readable_sources(texts,alerts,counts),
                 technologies={n:tags for n,d in texts.items() if (tags:=detect_tech(n,d))},
                 fileList=sorted([*sources,*scripts,*(x["file"] for x in excluded)]),
                 languages=languages,scanned=scanned+counts["ESLint"][0], skipped=skipped, files=len(sources)+len(scripts),
                 counts=counts, partial=bool(errors),
-                previews=source_previews(results[:200],texts,{a["file"] for a in alerts},
+                previews=source_previews(results[:MAX_FINDINGS],texts,{a["file"] for a in alerts},
                                          counts["Gitleaks"][0]==len(texts)),
-                findings=results[:200])
+                findings=results[:MAX_FINDINGS])
 
 
 NODE = shutil.which("node") or ".tools/node-v22.22.0-win-x64/node.exe"

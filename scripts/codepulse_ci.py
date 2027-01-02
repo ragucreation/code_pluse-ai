@@ -33,8 +33,8 @@ SKIP_EXTS = {".zip", ".tar", ".gz", ".7z", ".rar", ".exe", ".dll", ".pyc", ".so"
 
 def build_zip(target: Path) -> bytes:
     if target.is_file() and target.suffix.lower() == ".zip":
-        if target.stat().st_size > 50 * 1024 * 1024:
-            raise ValueError("ZIP exceeds 50 MiB.")
+        if target.stat().st_size > 500 * 1024 * 1024:
+            raise ValueError("ZIP exceeds 500 MiB.")
         return target.read_bytes()
     if not target.is_dir():
         raise ValueError(f"Path not found or unsupported: {target}")
@@ -52,8 +52,8 @@ def build_zip(target: Path) -> bytes:
             if file_path.suffix.lower() in SKIP_EXTS:
                 continue
             size = file_path.stat().st_size
-            if size > 5 * 1024 * 1024 or total + size > 200 * 1024 * 1024 or count >= 250:
-                raise ValueError("Incomplete input. Split the directory into smaller scans (250 files, 5 MiB per file, 200 MiB total).")
+            if size > 5 * 1024 * 1024 or total + size > 1024 * 1024 * 1024 or count >= 25000:
+                raise ValueError("Incomplete input. Split the directory into smaller scans (25,000 files, 5 MiB per file, 1 GiB total).")
             rel = file_path.relative_to(target).as_posix()
             zf.writestr(rel, file_path.read_bytes())
             total += size

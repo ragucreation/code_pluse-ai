@@ -26,9 +26,9 @@ const VALIDATE_STEPS=[
 ] as const
 
 const LIMITS=[
-  {value:'50 MiB',label:'Maximum ZIP size'},
-  {value:'250',label:'Archive entries'},
-  {value:'200 MiB',label:'Unpacked total'},
+  {value:'500 MiB',label:'Maximum ZIP size'},
+  {value:'25,000',label:'Archive entries'},
+  {value:'1 GiB',label:'Unpacked total'},
   {value:'5 MiB',label:'Maximum per file'},
 ] as const
 
@@ -80,8 +80,8 @@ export function Review({onStart,onFinish}:{onStart:(name:string)=>void,onFinish:
     fail('')
     const still=document.documentElement.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches
     setCheck({status:'checking',step:0,name:f.name,size:f.size})
-    if(!/\.zip$/i.test(f.name)||f.size>52428800){
-      const msg='Choose a .zip archive up to 50 MiB.'
+    if(!/\.zip$/i.test(f.name)||f.size>524288000){
+      const msg='Choose a .zip archive up to 500 MiB.'
       setCheck({status:'invalid',step:0,name:f.name,size:f.size,reason:msg})
       fail(msg)
       return
@@ -102,7 +102,7 @@ export function Review({onStart,onFinish}:{onStart:(name:string)=>void,onFinish:
       if(ctrl.signal.aborted)return
       if(!res.ok||!data.valid){
         const msg=typeof data.detail==='string'?data.detail:'Invalid or unsupported ZIP archive.'
-        const failStep=/entry|250|200 MiB|5 MiB/i.test(msg)?1:/unsafe|unsupported file|link|nested|binar|exec/i.test(msg)?2:/utf-8|text file/i.test(msg)?3:1
+        const failStep=/entry|25,000|12,000|600|250|1024 MiB|1 GiB|500 MiB|200 MiB|5 MiB/i.test(msg)?1:/unsafe|unsupported file|link|nested|binar|exec/i.test(msg)?2:/utf-8|text file/i.test(msg)?3:1
         setCheck({status:'invalid',step:failStep,name:f.name,size:f.size,reason:msg})
         fail(msg)
         return
@@ -248,7 +248,7 @@ export function Review({onStart,onFinish}:{onStart:(name:string)=>void,onFinish:
           </div>
 
           {check.status==='valid'&&check.stats&&<p className="ap-summary">
-            {check.stats.scannable} scannable · {check.stats.entries} entries · {formatBytes(check.stats.unpackedBytes)} unpacked{check.stats.skipped>0?` · ${check.stats.skipped} outside lint scope`:''}
+            {check.stats.scannable} scannable · {check.stats.entries.toLocaleString()} entries · {check.stats.skipped?`${check.stats.skipped.toLocaleString()} skipped · `:''}{formatBytes(check.stats.unpackedBytes)} unpacked{check.stats.skipped>0?` · ${check.stats.skipped} outside lint scope`:''}
           </p>}
 
           {check.status==='invalid'&&<>
