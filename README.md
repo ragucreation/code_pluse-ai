@@ -18,6 +18,14 @@ Follow the 10-page Windows guide to install CodePulse, scan the sample ZIP, insp
 
 ## Video walkthroughs
 
+### Ten Minutes to Release
+
+Checkout says the order went through. The order list is empty. With ten minutes left before release, follow the trail from the Buy button to the database call in CodePulse.
+
+https://github.com/user-attachments/assets/7ba8ce69-4d91-4cdb-994d-480c3c9b25cd
+
+[Download Ten Minutes to Release](guide/CodePulse-Deadline.mp4?raw=true) · 30 seconds
+
 ### CodePulse in action
 
 Follow a sample order from ZIP upload to flagged lines, Data Flow and Guided Code Tour.
